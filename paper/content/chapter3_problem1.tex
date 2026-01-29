@@ -1,0 +1,123 @@
+%================================================================================
+% chapter3_problem1.tex - 第三章：问题一（确定性动态规划）
+%================================================================================
+\section{问题一：已知天气的确定性动态规划}
+
+\subsection{问题分析}
+问题一在完整已知未来天气序列的条件下，需给出30天内的最优行动序列。由于每日决策仅依赖当前状态（位置、物资、资金、挖矿就绪），该问题具有马尔可夫性质，适合用动态规划（DP）求解。\cite{bib:dp}
+
+关键难点包括：
+\begin{itemize}
+    \item 大规模状态空间（第二关64节点、数十万物资组合）；
+    \item 村庄即时补给需在同一天完成；
+    \item 挖矿规则（到达当日不可挖、沙暴日可挖）。
+\end{itemize}
+
+\subsection{状态空间定义}
+定义第$d$天状态为：
+\begin{equation}
+S_d = (n_d, w_d, f_d, m_d, s_d)
+\end{equation}
+其中：$n_d$为节点编号，$w_d,f_d,m_d$分别为水、食物与资金，$s_d\in\{0,1\}$表示是否具备挖矿就绪状态。负重约束为
+\begin{equation}
+3w_d + 2f_d \le 1200
+\end{equation}
+
+\subsection{状态转移方程}
+令$V_d(n,w,f,s)$表示第$d$天处于状态$(n,w,f,s)$的最大剩余资金，则
+
+\textbf{(1) 停留：}
+\begin{equation}
+V_{d+1}(n, w-c_w^d, f-c_f^d, 1) = \max\{V_d(n,w,f,s)\}
+\end{equation}
+
+\textbf{(2) 行走（沙暴禁行）：}
+\begin{equation}
+V_{d+1}(n', w-2c_w^d, f-2c_f^d, 0) = \max\{V_d(n,w,f,s)\},\ \forall n'\in\mathcal{N}(n)
+\end{equation}
+
+\textbf{(3) 挖矿（仅矿山且$s=1$）：}
+\begin{equation}
+V_{d+1}(n, w-3c_w^d, f-3c_f^d, 1) = \max\{V_d(n,w,f,s) + R\}
+\end{equation}
+
+\subsection{村庄即时补给逻辑}
+村庄节点允许即时补给，不消耗额外天数。可视为在同一天内进行“资金—物资”状态更新：
+\begin{align*}
+(w, f, m) &\xrightarrow{+1w} (w+1, f, m-10) \\
+(w, f, m) &\xrightarrow{+1f} (w, f+1, m-20)
+\end{align*}
+
+\subsection{状态压缩（WF-indexing）}
+第二关状态空间过大，直接三维数组会导致数十GB内存消耗。通过预先计算合法$(w,f)$组合并线性化索引，可将占用压缩至约4GB：
+\begin{equation}
+Idx(w,f) = Offset(w) + f
+\end{equation}
+其中$Offset(w)$为该水量下可行食物区间的起始索引。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{wf_indexing_diagram.png}
+\caption{WF-indexing 压缩示意图}
+\label{fig:wf-indexing}
+\end{figure}
+
+\subsection{求解结果}
+\begin{table}[H]
+\centering
+\caption{问题一求解结果}
+\label{tab:result1}
+\begin{tabular}{cccc}
+\toprule
+关卡 & 最优资产（元） & 到达天数 & 策略摘要\\
+\midrule
+第一关 & 10470 & 24 & 利用矿山增益并在村庄补给\\
+第二关 & 12730 & 30 & 轮换矿山开采并利用村庄补给\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{关键节点最短行走天数与作用（由地图邻接矩阵计算）}
+\label{tab:key-nodes}
+\begin{tabular}{ccccc}
+\toprule
+关卡 & 节点（类型） & 起点$\to$节点 & 节点$\to$终点 & 说明\\
+\midrule
+一 & 矿山12 & 8 & 5 & 与村庄15相距2天\\
+一 & 村庄15 & 6 & 3 & 补给枢纽\\
+一 & 终点27 & 3 & 0 & 目标\\
+\midrule
+二 & 矿山30 & 7 & 4 & 与村庄39相距1天\\
+二 & 矿山55 & 9 & 2 & 与村庄62相距1天\\
+二 & 村庄39 & 8 & 3 & 补给枢纽\\
+二 & 村庄62 & 9 & 2 & 补给枢纽\\
+二 & 终点64 & 11 & 0 & 目标\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{结果说明}
+表\ref{tab:result1}给出最优资产与到达天数，表\ref{tab:key-nodes}展示关键节点的最短行走天数，用于解释策略结构。第一关中矿山（12）与村庄（15）最短仅2天，允许在矿山开采与村庄补给之间快速往返以维持资源安全；第二关中两组矿山与村庄（30/39、55/62）相距1天，使“矿山收益—村庄补给—终点推进”的循环策略在30天内依然可行，从而在收益与生存之间取得平衡。
+
+\subsection{灵敏度分析：负重上限的影响}
+负重上限 $W$ 是限制玩家在矿山停留时长的核心约束。通过调整 $W$ 进行灵敏度实验（见表\ref{tab:sensitivity1}），可见随着载重提升，最优资产呈现非线性增长。这主要是因为更大的载重允许玩家在村庄单次补给更多物资，从而支持更长周期的矿山开采，减少了往返村庄的无效路程。
+
+\begin{table}[!htbp]
+\centering
+\caption{第一关负重上限灵敏度分析}
+\label{tab:sensitivity1}
+\begin{tabular}{cc}
+\toprule
+负重上限 $W$ (kg) & 最优资产（元） \\
+\midrule
+1000 & 9410 \\
+1200 (基准) & 10470 \\
+1400 & 11870 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\endinput
+

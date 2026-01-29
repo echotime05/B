@@ -1,0 +1,69 @@
+%================================================================================
+% appendix_algorithm.tex - 附录A：核心算法代码
+%================================================================================
+\section{核心算法代码}
+
+\subsection{多人博弈日仿真逻辑（C代码节选）}
+\begin{verbatim}
+// 核心逻辑：考虑拥挤效应的日转移
+DaySimulationOutput simulate_day(...) {
+    // 统计各动作的玩家数 k
+    for (int i = 0; i < num_players; i++) {
+        if (act[i].action == MOVE) k_move[i] = count_moving_players(...);
+        if (act[i].action == MINE) k_mine[i] = count_mining_players(...);
+    }
+    // 执行转移
+    for (int i = 0; i < num_players; i++) {
+        int mult = 1;
+        if (act[i].action == MOVE) mult = k_move[i]; // 修正为 k 倍消耗
+        else if (act[i].action == MINE) mult = k_mine[i];
+        
+        s.water -= base_w * mult;
+        s.food  -= base_f * mult;
+        if (act[i].action == MINE) s.money += base_revenue / (double)k_mine[i];
+        // ...
+    }
+}
+\end{verbatim}
+
+\subsection{WF-indexing 状态压缩（C代码节选）}
+\begin{verbatim}
+// 针对大规模地图的状态压缩索引
+#define GET_IDX_L2(n, w, f, s) \
+    ((unsigned int)(n) * TOTAL_WF_STATES * 2 + \
+     (unsigned int)get_wf_idx(w, f) * 2 + (s))
+
+// 预计算偏移表
+static int wf_offsets[MAX_W];
+void init_wf_indexing() {
+    int current_offset = 0;
+    for (int w = 0; w < MAX_W; w++) {
+        wf_offsets[w] = current_offset;
+        for (int f = 0; f < MAX_F; f++) {
+            if (w * 3 + f * 2 <= MAX_WEIGHT) current_offset++;
+        }
+    }
+}
+\end{verbatim}
+
+\subsection{在线安全库存策略（C代码节选）}
+\begin{verbatim}
+// 安全库存计算
+void compute_safety_stock(int current_node, int target_node,
+                          int sand_budget, int* min_w, int* min_f) {
+    int dist = shortest_distance(graph, current_node, target_node);
+    *min_w = 2 * dist * 9 + sand_budget * 10;
+    *min_f = 2 * dist * 9 + sand_budget * 10;
+}
+
+// 核心决策逻辑
+Decision make_decision(State* s, Weather today) {
+    if (today == WEATHER_SANDSTORM) return STAY;
+    compute_safety_stock(...);
+    if (w < min_w || f < min_f) { ... }
+    else if (at_mine && resource_ok) { return MINE; }
+    else { return MOVE; }
+}
+\end{verbatim}
+
+\endinput

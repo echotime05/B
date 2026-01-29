@@ -1,0 +1,50 @@
+# --- C/C++ Build Artifacts ---
+build/
+*.exe
+*.o
+*.out
+*.a
+*.lib
+
+# --- LaTeX Intermediate Files ---
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.pdf
+!paper/main.pdf
+!docs/**/*.pdf
+
+# --- Python & Data ---
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+results/runs/*.csv
+results/runs/*.txt
+
+# --- IDE & Editors ---
+.vscode/
+.serena/
+.trae/
+.idea/
+*.swp
+*.swo
+
+# --- System Files ---
+.DS_Store
+Thumbs.db
+
+# --- Project Specific ---
+archive/
+mcm-cumcm-thesis/example.*
+!mcm-cumcm-thesis/example.tex
+docs/guides
+docs/plans

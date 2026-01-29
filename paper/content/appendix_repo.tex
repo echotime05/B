@@ -1,0 +1,71 @@
+﻿%================================================================================
+% appendix_repo.tex - 附录C：代码仓库说明
+%================================================================================
+\section{代码仓库说明}
+\subsection{本地仓库信息}
+本文代码托管于本地Git仓库：
+\begin{itemize}
+    \item \textbf{仓库路径：}\texttt{E:\\B}
+\item \textbf{求解器目录：}\texttt{src\\c\_solver}
+    \item \textbf{论文目录：}\texttt{paper}
+\end{itemize}
+
+\subsection{代码结构}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+文件/目录 & 说明\\
+\midrule
+levels/level\_1.c & 第一关确定性DP求解器\\
+levels/level\_2.c & 第二关确定性DP求解器\\
+levels/level\_3\_robust.c & 第三关在线策略模拟器\\
+levels/level\_4\_robust.c & 第四关在线策略模拟器\\
+levels/level\_5\_game.c & 第五关多人静态博弈求解器\\
+levels/level\_6\_game.c & 第六关多人动态博弈求解器\\
+common/graph.c & 地图邻接与最短路\\
+common/strategy.c & 在线策略核心逻辑\\
+common/weather.c & 天气序列生成器\\
+game/game\_state.c & 多人博弈状态与资产计算\\
+game/game\_sim.c & 多人日模拟与拥挤规则\\
+scripts/analyze\_game.py & 博弈结果分析与作图脚本\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{编译与运行（Windows / MinGW）}
+\begin{verbatim}
+# 进入求解器目录
+cd E:\B\src\c_solver
+
+# 编译并运行第一关
+gcc -O2 levels\level_1.c -o ..\..\build\c_solver\level_1.exe
+..\..\build\c_solver\level_1.exe
+
+# 编译并运行第三关（1000次MC）
+gcc -O2 levels\level_3_robust.c common\graph.c common\weather.c common\strategy.c -o ..\..\build\c_solver\level_3_robust.exe
+..\..\build\c_solver\level_3_robust.exe --runs 1000 --mode uniform --seed 42
+
+# 编译并运行第四关（Gamma=6）
+gcc -O2 levels\level_4_robust.c common\graph.c common\weather.c common\strategy.c -o ..\..\build\c_solver\level_4_robust.exe
+..\..\build\c_solver\level_4_robust.exe --runs 1000 --mode constrained --gamma 6 --seed 42
+
+# 编译并运行第五关
+gcc -O2 levels\level_5_game.c game\game_sim.c game\game_state.c common\graph.c common\weather.c -o ..\..\build\c_solver\level_5_game.exe
+..\..\build\c_solver\level_5_game.exe
+
+# 编译并运行第六关（示例：500次模拟）
+gcc -O2 levels\level_6_game.c game\game_sim.c game\game_state.c common\graph.c common\weather.c -o ..\..\build\c_solver\level_6_game.exe
+..\..\build\c_solver\level_6_game.exe --sims 500
+
+# 结果分析与作图
+python ..\..\scripts\analyze_game.py --outdir ..\..\results\figures --table-outdir ..\..\results\tables
+\end{verbatim}
+
+\subsection{依赖说明}
+\begin{itemize}
+    \item 编译器：GCC 9.0+（MinGW 或 MSYS2）
+    \item 依赖库：标准C库（无额外依赖）
+    \item 作图脚本：Python 3.8+，依赖\texttt{pandas}与\texttt{matplotlib}
+\end{itemize}
+
+\endinput

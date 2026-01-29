@@ -1,0 +1,57 @@
+%================================================================================
+% chapter2_assumptions.tex - 第二章：模型假设与符号说明
+%================================================================================
+\section{模型假设与符号说明}
+
+\subsection{基本假设}
+\begin{itemize}
+    \item \textbf{天气已知性（问题一）：}未来天气序列在决策前完全已知。
+    \item \textbf{单位化资源：}水与食物的最小计量单位均为“箱”，购买与消耗按箱计。
+    \item \textbf{同步结算：}每日行动（停留/行走/挖矿）结束后统一结算当日资源消耗。
+    \item \textbf{挖矿规则：}到达矿山当日不可挖矿，次日起可挖矿；沙暴日允许挖矿但禁止行走。
+    \item \textbf{村庄补给：}在村庄可即时补给，不额外消耗天数。
+    \item \textbf{负重约束：}水与食物总重量不超过1200kg（3kg/箱、2kg/箱）。
+\end{itemize}
+
+\subsection{符号定义}
+\begin{center}
+\begin{tabular}{clcl}
+\toprule
+符号 & 含义 & 单位 & 取值范围\\
+\midrule
+$d$ & 当前天数 & 天 & $0\sim 30$\\
+$n$ & 所在节点编号 & - & $1\sim N$\\
+$w$ & 剩余水量 & 箱 & $0\sim 400$\\
+$f$ & 剩余食物量 & 箱 & $0\sim 600$\\
+$m$ & 剩余资金 & 元 & $0\sim 20000$\\
+$s$ & 挖矿就绪状态 & - & $\{0,1\}$\\
+$L(n,t)$ & 节点$n$到目标$t$的最短天数 & 天 & $\ge 0$\\
+$\Gamma$ & 沙暴预算（第4关） & 次 & $\ge 0$\\
+$R$ & 挖矿收益（第3/4关） & 元 & 200/1000\\
+$p_w$ & 水的基准价格 & 元/箱 & 5\\
+$p_f$ & 食物的基准价格 & 元/箱 & 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{天气消耗参数}
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+天气类型 & 水消耗（箱/天） & 食物消耗（箱/天） & 行走限制\\
+\midrule
+晴朗（Sunny） & 3 & 4 & 允许\\
+高温（Hot） & 9 & 9 & 允许\\
+沙暴（Sandstorm） & 10 & 10 & 禁止\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{consumption_comparison.png}
+\caption{不同天气下的资源消耗对比}
+\label{fig:consumption-comparison}
+\end{figure}
+
+\endinput

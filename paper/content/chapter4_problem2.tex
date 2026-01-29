@@ -1,0 +1,140 @@
+%================================================================================
+% chapter4_problem2.tex - 第四章：问题二（在线鲁棒策略）
+%================================================================================
+\section{问题二：未知天气的在线鲁棒策略}
+
+\subsection{问题分析与建模思路}
+问题二仅已知当天天气，无法预知未来。传统确定性DP不再适用，需要构建在线决策规则以应对不确定环境。本文采用\textbf{安全库存（Safety Stock）}思想：在每个决策点保证“最坏天气序列下仍可到达目标”。\cite{bib:robust,bib:online}
+
+核心决策原则：
+\begin{enumerate}
+    \item \textbf{风险规避：}沙暴日强制停留；
+    \item \textbf{安全库存：}以最短路长度估算最坏消耗；
+    \item \textbf{机会利用：}资源充足且允许时挖矿获利。
+\end{enumerate}
+
+\subsection{安全库存模型}
+对目标节点$t$，定义安全库存为：
+\begin{equation}
+W_{min}(n,t,\Gamma) = 2\cdot L(n,t)\cdot c_w^{hot} + \Gamma\cdot c_w^{sand}
+\end{equation}
+\begin{equation}
+F_{min}(n,t,\Gamma) = 2\cdot L(n,t)\cdot c_f^{hot} + \Gamma\cdot c_f^{sand}
+\end{equation}
+其中$L(n,t)$为最短路天数，$c^{hot}$与$c^{sand}$为高温、沙暴日消耗。第三关取$\Gamma=0$，第四关取$\Gamma=6$。
+
+\subsection{在线决策规则（伪代码）}
+令$\text{phase}\in\{0,1,2\}$分别表示“前往村庄/前往矿山/冲终点”三阶段状态。
+\begin{algorithm}[!htbp]
+\caption{每日在线决策规则}
+\label{alg:decision}
+\begin{algorithmic}
+\STATE \textbf{输入}：当前状态 $S=(n,w,f,m,\Gamma,\text{phase})$，当天天气 $W_d$
+\STATE \textbf{输出}：当日行动 $a$
+\STATE
+\IF{$W_d = \text{沙暴}$ 且 $\Gamma>0$}
+    \STATE $\Gamma \leftarrow \Gamma - 1$ \COMMENT{扣减沙暴预算}
+\ENDIF
+\STATE 若沙暴日且行动为移动，则强制改为停留
+\STATE
+\IF{第4关}
+    \STATE 若在村庄则 $\text{phase}\leftarrow 1$；若剩余天数不足以安全到终点则 $\text{phase}\leftarrow 2$
+\ENDIF
+\STATE 选择阶段目标 $t$（第4关：村庄$\rightarrow$矿山$\rightarrow$终点；其余关卡：矿山或终点）
+\STATE 计算安全库存 $\theta_w = W_{min}(n, t, \Gamma)$，$\theta_f = F_{min}(n, t, \Gamma)$
+\STATE \COMMENT{矿山阶段需考虑“矿山$\rightarrow$村庄”返程库存}
+\STATE
+\IF{$w < \theta_w$ 或 $f < \theta_f$}
+    \IF{在村庄}
+        \STATE 停留并补给至安全库存（按当前 $\Gamma$ 重新评估）
+    \ELSE
+        \STATE 优先向最近村庄移动，否则向目标节点移动
+    \ENDIF
+\ELSIF{在矿山}
+    \STATE 计算到终点的安全库存，并设置挖矿缓冲 $3\cdot c(W_d)$
+    \IF{允许挖矿且资源充足}
+        \STATE 挖矿
+    \ELSIF{第4关且处于矿山阶段}
+        \STATE 向村庄移动（准备补给后再回矿）
+    \ELSE
+        \STATE 向终点移动
+    \ENDIF
+\ELSE
+    \STATE 向当前阶段目标节点移动
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{decision_flowchart.png}
+\caption{在线鲁棒策略决策流程}
+\label{fig:decision-flow}
+\end{figure}
+
+\subsection{天气生成模式}
+\begin{table}[!htbp]
+\centering
+\caption{天气生成模式}
+\label{tab:weather-mode}
+\begin{tabular}{ll}
+\toprule
+模式 & 说明\\
+\midrule
+Uniform & 三类天气等概率（第4关）/晴热等概率（第3关）\\
+Statistic & 按经验频率（第4关 40\%/35\%/25\%）\\
+Adversarial & 尽可能多沙暴的对抗序列\\
+Constrained & 沙暴次数不超过$\Gamma$的受限序列\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{蒙特卡洛验证}
+以1000次独立模拟评估策略表现，指标包括生存率、平均资产与标准差。结果见表\ref{tab:mc-result}。
+
+\begin{table}[!htbp]
+\centering
+\caption{蒙特卡洛验证结果（1000次模拟）}
+\label{tab:mc-result}
+\begin{tabular}{cccccc}
+\toprule
+关卡 & 模式 & $\Gamma$ & 生存率(\%) & 平均资产 & 标准差\\
+\midrule
+第三关 & uniform & 0 & 100.0 & 8869.25 & 118.48\\
+第四关 & constrained & 6 & 91.5 & 986.93 & 665.88\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{mc_results_comparison.png}
+\caption{Monte Carlo 验证结果对比}
+\label{fig:mc-results}
+\end{figure}
+
+\subsection{第三关结果说明}
+第三关限定10天无沙暴，策略在资源安全前提下仅于晴朗日挖矿。模拟结果显示生存率为100\%，资产均值为8869.25元，波动较小。
+
+\subsection{第四关结果说明}
+第四关设置沙暴预算$\Gamma=6$并采用“村庄—矿山—终点”三阶段策略。受限沙暴模式下生存率约91.5\%，资产均值为986.93元。策略在稳健性与收益之间取得平衡。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{level4_path.png}
+\caption{关4 三阶段策略路径示意}
+\label{fig:level4-path}
+\end{figure}
+
+\subsection{沙暴预算 Gamma 灵敏度分析}
+在受限沙暴模式下，对$\Gamma$取不同值进行模拟，得到生存率与平均资产的权衡关系，如图\ref{fig:gamma-sensitivity}所示。
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{pareto_frontier.png}
+\caption{关4 $\Gamma$ 取值的生存率-资产权衡}
+\label{fig:gamma-sensitivity}
+\end{figure}
+
+图\ref{fig:gamma-sensitivity}显示，随着$\Gamma$增加，生存率整体上升；但由于安全库存随$\Gamma$增大而提高，可用于挖矿的负重与时间被压缩，平均资产呈下降趋势。该结果体现了“稳健性—收益”的经典权衡关系：若目标是提高到达终点的概率，应选取更大的$\Gamma$；若更关注资产收益，则应在可接受生存率下选择较小的$\Gamma$。
+
+\endinput

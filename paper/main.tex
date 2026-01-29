@@ -1,0 +1,68 @@
+%================================================================================
+% 论文主文件：《穿越沙漠》多阶段决策问题建模与求解
+%================================================================================
+
+% 编译方式：xelatex main.tex && xelatex main.tex
+
+% Ensure CJK bold uses fake bold when no bold font is available
+\PassOptionsToPackage{AutoFakeBold=2}{xeCJK}
+\documentclass[withoutpreface,bwprint]{cumcmthesis}
+
+% 导入本地配置
+\input{preamble}
+
+%================================================================================
+% 论文信息（请修改为你的信息）
+%================================================================================
+\title{穿越沙漠问题的多阶段决策建模与求解}
+\tihao{B}
+\baominghao{202012345678}
+\schoolname{XX大学}
+\membera{姓名1}
+\memberb{姓名2}
+\memberc{姓名3}
+\supervisor{指导教师}
+\yearinput{2026}
+\monthinput{01}
+\dayinput{29}
+
+\begin{document}
+
+% 封面
+\maketitle
+
+% 摘要
+\input{content/abstract}
+
+% 目录（可选）
+% \tableofcontents
+
+%================================================================================
+% 正文章节
+%================================================================================
+\input{content/chapter1_problem}      % 问题重述
+\input{content/chapter2_assumptions}  % 模型假设与符号说明
+\input{content/chapter3_problem1}     % 问题一：确定性动态规划
+\input{content/chapter4_problem2}     % 问题二：在线鲁棒策略
+\input{content/chapter5_problem3}     % 问题三：多人博弈（预留）
+\input{content/chapter6_evaluation}   % 模型评价与改进
+
+%================================================================================
+% 参考文献
+%================================================================================
+\begin{thebibliography}{9}
+    \bibitem{bib:dp} Bertsekas, D. P. (2005). \textit{Dynamic Programming and Optimal Control}. Athena Scientific.
+    \bibitem{bib:robust} Ben-Tal, A., \& Nemirovski, A. (1998). Robust convex optimization. \textit{Mathematical Programming}, 81(3), 205-230.
+    \bibitem{bib:online} Borodin, A., \& El-Yaniv, R. (2005). \textit{Online Computation and Competitive Analysis}. Cambridge University Press.
+    \bibitem{bib:nash} Nash, J. (1950). Equilibrium points in n-person games. \textit{Proceedings of the National Academy of Sciences}, 36(1), 48-49.
+\end{thebibliography}
+
+%================================================================================
+% 附录
+%================================================================================
+\appendix
+\input{content/appendix_algorithm}    % 核心算法代码
+\input{content/appendix_graph}        % 地图邻接数据
+\input{content/appendix_repo}         % 仓库说明
+
+\end{document}

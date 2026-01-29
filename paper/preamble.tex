@@ -1,0 +1,83 @@
+%================================================================================
+% preamble.tex - 导言区配置
+%================================================================================
+% 本文件包含论文的所有宏包导入和自定义配置
+% 修改此文件时请注意与官方模板 cumcmthesis.cls 的兼容性
+%================================================================================
+
+% 基础宏包
+\usepackage{url}           % URL链接
+\usepackage{graphicx}      % 图片插入
+\usepackage{indentfirst}   % 首行缩进
+
+% 算法相关
+\usepackage{algorithm}     % 算法环境
+\usepackage{algorithmic}   % 算法伪代码
+\usepackage{amsmath}       % 数学公式增强
+\usepackage{bookmark}      % better PDF bookmarks
+\usepackage{fvextra}       % improved verbatim with line breaks
+\usepackage{float}         % improved float placement
+
+% 表格增强
+\usepackage{booktabs}      % 三线表
+\usepackage{longtable}     % 跨页表格
+\usepackage{array}         % 数组增强
+
+% 字体与格式
+\usepackage{fontspec}      % 字体配置（XeLaTeX）
+% PDF bookmark and CJK compatibility
+\hypersetup{unicode=true, CJKbookmarks=true}
+\makeatletter
+\pdfstringdefDisableCommands{%
+  \let\kern\@gobble
+  \let\leavevmode\relax
+  \def\leavevmode@ifvmode{}%
+  \def\CJKglue{}%
+  \def\hspace#1{}%
+  \def\quad{}%
+  \def\qquad{}%
+  \def\textbf#1{#1}%
+  \def\texttt#1{#1}%
+  \def\emph#1{#1}%
+}
+\makeatother
+
+% 自定义命令
+%================================================================================
+
+% 1. 常用数学符号
+\newcommand{\argmax}{\operatorname{arg\,max}}
+\newcommand{\argmin}{\operatorname{arg\,min}}
+
+% 3. 简写命令
+\newcommand{\red}[1]{\textcolor{red}{#1}}  % 红色高亮
+\newcommand{\blue}[1]{\textcolor{blue}{#1}}% 蓝色高亮
+
+% 4. 图表路径
+\graphicspath{{figures/}}  % 图片默认路径
+
+% 5. 页面设置（可选微调）
+% \usepackage[papersize={210mm,297mm}]{geometry}
+% \setlength{\abovecaptionskip}{5pt}
+% \setlength{\belowcaptionskip}{5pt}
+
+%================================================================================
+% 模板参数覆盖（如需要）
+%================================================================================
+% 官方模板已定义基本格式，此处可添加局部覆盖
+% 例如修改章节标题格式、页眉页脚等
+
+% Verbatim line wrapping
+\DefineVerbatimEnvironment{verbatim}{Verbatim}{%
+  breaklines=true,
+  breakanywhere=true,
+  fontsize=\small
+}
+
+% Pagination tuning
+\raggedbottom
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\endinput
